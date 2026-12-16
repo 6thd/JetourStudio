@@ -10,12 +10,12 @@ Date: 2026-12-16. Status: OPEN — documentation only, no device execution appro
 - Keep the functioning adapter as fallback.
 
 ## Candidate upstream (documentation reviewed, not a code audit)
-- [README](https://github.com/headlink-app/headlink/blob/main/README.md): phone-side Carbit projection, Android 10+, USB/Wi-Fi, virtual display, H.264, fake-car simulator, optional Shizuku for native apps.
-- [LICENSE](https://github.com/headlink-app/headlink/blob/main/LICENSE): Apache-2.0. Before reuse, pin commit, verify provenance and third-party licenses, retain required notices and mark changes.
-- [Compatibility](https://github.com/headlink-app/headlink/blob/main/docs/compatibility.md): X70 Plus reference, not X70 2020. Reports a head-unit freeze once when USB was connected during Wi-Fi session.
-- [Security](https://github.com/headlink-app/headlink/blob/main/SECURITY.md): upstream certificate and release hash verification; raw logs may contain sensitive content.
-- [Protocol notes](https://github.com/headlink-app/headlink/blob/main/docs/protocol/README.md): confidence varies; USB AOA and ADB tunnel discussed; authentication and handshake details not fully established in summary. No authentication bypass permitted.
-- Documentation is mutable; record a pinned upstream revision and actual source evidence before accepting J02.
+- [README](https://github.com/headlink-app/headlink/blob/126b05e3f3b8eafa17a0c626818af9a7b0b0d59d/README.md): phone-side Carbit projection, Android 10+, USB/Wi-Fi, virtual display, H.264, fake-car simulator, optional Shizuku for native apps.
+- [LICENSE](https://github.com/headlink-app/headlink/blob/126b05e3f3b8eafa17a0c626818af9a7b0b0d59d/LICENSE): Apache-2.0. Before reuse, pin commit, verify provenance and third-party licenses, retain required notices and mark changes.
+- [Compatibility](https://github.com/headlink-app/headlink/blob/126b05e3f3b8eafa17a0c626818af9a7b0b0d59d/docs/compatibility.md): X70 Plus reference, not X70 2020. Reports a head-unit freeze once when USB was connected during Wi-Fi session.
+- [Security](https://github.com/headlink-app/headlink/blob/126b05e3f3b8eafa17a0c626818af9a7b0b0d59d/SECURITY.md): upstream certificate and release hash verification; raw logs may contain sensitive content.
+- [Protocol notes](https://github.com/headlink-app/headlink/blob/126b05e3f3b8eafa17a0c626818af9a7b0b0d59d/docs/protocol/README.md): confidence varies; USB AOA and ADB tunnel discussed; authentication and handshake details not fully established in summary. No authentication bypass permitted.
+- Documentation is now pinned; see evidence register below. Actual source audit and offline execution remain mandatory before accepting J02.
 
 ## J02 required offline checks
 1. Inspect manifest, exported components, permissions, dependencies, build scripts, CI and release provenance at pinned revision. Do not disable Play Protect or grant broad permissions to install.
@@ -36,3 +36,64 @@ Use a parked vehicle in a safe location, one transport at a time. Preserve OEM U
 
 ## Acceptance decision
 J02 PASS requires actual source review, provenance, offline tests and reviewed minimal permission profile. J03 PASS additionally requires observed direct handshake, visible correctly sized dashboard, bounded touch, clean disconnect/recovery and preserved OEM safety behavior. No claim of road-use readiness. No unrestricted apps or video for driver while driving. If direct transport fails, keep WIZCAR and evaluate supported official Android Auto app categories or documented SDK options.
+
+## Review response — ten required amendments (2026-12-16)
+Status: OPEN. Requirements below supersede any less restrictive wording above. No J03 authorization.
+
+### R01 — Target phone and failed direct connection
+Owner reported Huawei phone, successful Android Auto notification and touch with WIZCAR T01, and no working EasyConnection when the adapter is removed. This does not establish whether a direct USB accessory session was negotiated.
+Required owner evidence (all unconfirmed): exact phone model/model code; EMUI/HarmonyOS and Android API/version; Google services installation mode and version (Android Auto works, not proof of native GMS certification); EasyConnection version; USB cable data capability, port, phone USB mode; accessory prompt/permission versus charge-only; exact prior test sequence and result. Record OS/build only as necessary; no IMEI, serial, phone number, accounts, or unredacted screenshots in this public repo. Do not request a new vehicle test under J02.
+
+### R02 — Pinned upstream evidence
+Retrieved via GitHub on 2026-12-16. Candidate commit: [126b05e3f3b8eafa17a0c626818af9a7b0b0d59d](https://github.com/headlink-app/headlink/commit/126b05e3f3b8eafa17a0c626818af9a7b0b0d59d). Git blob object IDs returned by GitHub at that exact commit (not SHA-256 archive checksums):
+
+| File | Git blob ID |
+|---|---|
+| README.md | 75504d6bf594b283c3db913e10f18cf1a718064b |
+| LICENSE | d645695673349e3947e8e5ae42332d0ac3164cd7 |
+| SECURITY.md | 988dcc520d0974d4b43ee6c940d94edf58f83b16 |
+| docs/compatibility.md | 49f07a990d31d8dac3e75d97edfcaa22e16a90b3 |
+| docs/protocol/README.md | bb30d1abae0a12171f3d82652e65e5b697bdf1ca |
+| app/app/src/main/AndroidManifest.xml | 8d68664a2ea8310a690d2a31b584c75bb62740a2 |
+
+Before executable audit: acquire exact revision in isolated environment, verify Git objects, record archive SHA-256, inventory dependencies and licenses, preserve notices. No upstream code imported here.
+
+### R03–R04 — Protocol layers and evidence discrepancy
+V1.0.3-4h is the vehicle's displayed protocol label; 6.6.2 is the reference phone app version in upstream compatibility notes; X70 Plus 2023 is the maintainer's reference vehicle. No numerical comparison proves compatibility. README claims operational USB/Wi-Fi/H.264; protocol overview includes inferred USB/authentication/video, unknown ports and handshake in its summary, despite its diagram naming channels. Record each claim with pinned file:line, test/capture provenance, confidence and unresolved discrepancy; inspect real implementation and tests; distinguish simulator from actual vehicle evidence. No authentication bypass.
+
+### R05 — AOA / ADB tunnel stop condition
+Trace USB role negotiation, accessory consent, user-space adbd versus Android system debugging, privilege and authorization boundaries, and whether minimal mode can omit the tunnel. Record source call chain and offline positive/negative tests. Do not enable system USB debugging or grant shell privileges on owner phone during J02; do not permit an unauthenticated or overprivileged tunnel. If required behavior cannot be justified safely, stop and evaluate supported alternatives.
+
+### R06 — Artifact provenance
+Upstream README suggests overriding or temporarily disabling Play Protect; this project explicitly rejects those instructions. Do not override warnings, disable scanning, or use ADB to evade installation restrictions. A reviewed pinned-source build with an approved signing key, or verified official release with independently trusted expected certificate and SHA-256, is necessary but not sufficient. Upstream SECURITY.md lists certificate SHA-256 aa89d9106fcfc189f75bfe1d8341864dc8b961be5651600f3c4198a1d651ca2b (documented claim, no APK verified). Unexpected warning or mismatch = stop. No installation authorized.
+
+### R07 — Provisional USB-only allowlist (deny by default)
+Initial static evidence: [AndroidManifest.xml at pinned commit](https://github.com/headlink-app/headlink/blob/126b05e3f3b8eafa17a0c626818af9a7b0b0d59d/app/app/src/main/AndroidManifest.xml), lines 6–36 (permissions), 101–114 (exported MainActivity and accessory filter), 117–124 (notification listener), 127–129 (connected-device service), 133–149 (companion service and Shizuku provider). The upstream app is NOT acceptable unchanged for the minimal probe.
+Proposed maximum permissions, subject to necessity evidence and merged manifest review: android.permission.INTERNET (only if local USB tunnel sockets require it, no internet egress); android.permission.ACCESS_NETWORK_STATE (only if demonstrated necessary); android.permission.FOREGROUND_SERVICE and android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE (only if required by target API and USB session lifecycle). USB accessory consent via Android system dialog, scoped to the device; no persistent grant. No other permission automatically approved.
+Exported components: only launcher MainActivity (validate incoming intents and USB attachment); no other exported service/provider/receiver. Internal service: non-exported connectedDevice foreground service only if needed. Any dependency-added component or permission, including notification permission, wake lock, location, microphone, contacts, call, Bluetooth, Wi-Fi Direct, multicast, overlays, package discovery, companion/background privileges, notification listener or Shizuku, requires separate review; excluded from first probe. No Wi-Fi or audio capture in USB-first scope. If OS requirements conflict with the allowlist, stop and revise the gate, not the security controls. Final allowlist requires merged manifest inspection, file:line rationale and tests.
+
+### R08 — Proposed numerical acceptance, not measurements
+Freeze these draft targets after a reviewed baseline; no threshold changes after a failed trial without documented approval.
+
+| Metric | Proposed J03 requirement |
+|---|---|
+| Known-good WIZCAR baseline | 3 normal sessions; record negotiated/display resolution if observable, time to first frame, audio, touch, steering controls, camera priority, 15 min stability; mark unavailable data explicitly |
+| Direct connect | 3/3 sequential attempts, each first valid frame within 15 s of confirmed connection consent; abort on first failure |
+| Display | negotiated dimensions recorded; full test pattern visible without cropping or distortion |
+| Rendering | target 30 fps; at least 24 fps mean during 60 s animated test; measurement source recorded; not proof of decoder FPS unless actually measured |
+| Touch | 25/25 stationary grid targets within 2% of screen dimension; no unintended targets or out-of-bounds actions |
+| Touch latency | p95 <= 250 ms over 25 samples, with measurement method/uncertainty |
+| Stability | 30 min continuous session, zero freeze/crash/unexpected disconnect |
+| Disconnect | 3/3 clean cycles, OEM UI restored within 5 s of normal session exit; adapter fallback restored after test |
+| Safety | zero loss of OEM controls/camera priority; separate safe stationary OEM verification; audio/steering unchanged versus baseline or explicitly unverified (blocks broader release) |
+
+No road-use approval from these metrics. Baseline and test execution require owner-approved stationary plan. If a measurement is unavailable, report NOT MEASURED rather than pass.
+
+### R09 — Recovery and stop procedure
+Before J03, obtain exact documented OEM restart/exit method for the target unit and record it; unknown method blocks physical test. If frozen: stop test and stay parked, wait up to 30 seconds for normal recovery, disconnect test cable once if safe, wait for normal OEM UI, then use only the documented OEM recovery method if needed. No reset, service menus, battery disconnection, flashing or repeated attempts. If OEM/camera functions fail to recover, stop using the experimental setup and contact qualified service. Log redacted event and recovery result; do not reconnect test build without review.
+
+### R10 — Network and logs
+Audit socket binding and interfaces, ensure USB-only probe exposes no listener to unrelated networks; no cloud egress, no unnecessary services; test rejection of unauthorized peers, timeouts, oversized/negative length and malformed frames, session teardown and resource bounds. For any later Wi-Fi Direct proposal, require separate gate covering peer authentication, scoped binding, strong unique session credentials, secret lifecycle and network isolation. No raw logs, no auto-upload; locally sanitize and manually review before export; remove IDs, addresses, tokens, app names, notifications, touches, contacts and destinations. Validate redaction with synthetic sentinel tests.
+
+## Gate disposition after review
+R01 owner evidence pending; R02 commit and six file object IDs recorded, archive SHA-256 pending; R03–R10 requirements defined, technical proofs and measurement pending. J02 remains OPEN, J03 NOT AUTHORIZED, PR #1 remains Draft. Final J02 requires pinned file:line evidence, verified provenance/dependencies, isolated offline test results, reconciled protocol/ADB findings, final allowlist, and explicit owner approval before physical testing. No code execution, APK installation, vehicle connection, or merge was performed.
