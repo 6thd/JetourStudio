@@ -97,3 +97,29 @@ Audit socket binding and interfaces, ensure USB-only probe exposes no listener t
 
 ## Gate disposition after review
 R01 owner evidence pending; R02 commit and six file object IDs recorded, archive SHA-256 pending; R03–R10 requirements defined, technical proofs and measurement pending. J02 remains OPEN, J03 NOT AUTHORIZED, PR #1 remains Draft. Final J02 requires pinned file:line evidence, verified provenance/dependencies, isolated offline test results, reconciled protocol/ADB findings, final allowlist, and explicit owner approval before physical testing. No code execution, APK installation, vehicle connection, or merge was performed.
+
+## Independent follow-up review — clarifications (2026-12-16)
+- INTERNET is not a local-only permission. Omit it if a safe transport can work without sockets; otherwise justify necessity, inspect all socket/HTTP/DNS paths and dependency code, enforce USB-only scoped listeners, and verify no external egress under isolated negative tests and network observation. A loopback listener alone is not proof of process-wide no-egress or peer identity.
+- The proposed 3/3 sessions and 25 touch samples are exploratory smoke-gate targets only. Report individual observations and measurement uncertainty; p95 from 25 observations is descriptive, not reliable tail certification. Broader reliability requires a separately approved, larger and varied sample plan, not implied by J03.
+- Store exact phone/build/setup evidence in an owner-controlled private record, not this public repository; publish only reviewed, minimal non-identifying compatibility summaries. Never publish raw logs or screenshots with identifiers.
+
+## J02-A — Initial pinned static source observations
+Scope: selected source files read at pinned commit 126b05e3f3b8eafa17a0c626818af9a7b0b0d59d. Not a complete audit; no code executed. Paths below refer to that upstream commit.
+
+| Evidence | Observation | Gate disposition |
+|---|---|---|
+| app/app/src/main/kotlin/headlink/app/MirrorService.kt:325–341 | USB accessory is opened via Android UsbManager and the app constructs an in-process ADB transport with a limited service-port set. This is not by itself evidence of requiring Android system USB debugging. | Actual permission path and necessity of tunnel remain open. |
+| app/core/transport/src/main/kotlin/headlink/transport/adb/AdbDaemon.kt:25–60, 124–134 | Service opener supports constrained local forwarding when configured; daemon explicitly omits ADB AUTH. Identity parsing is not proof of authentication. | BLOCKED for adoption under current no-unauthenticated-tunnel gate. Do not weaken gate; assess documented authenticated alternative or provable equivalent authorization boundaries before owner review. |
+| app/app/src/main/kotlin/headlink/app/MirrorService.kt:200–212, 230–235, 314–321 | Production wiring binds servers to all interfaces with a peer filter and starts Wi-Fi when no accessory is present or USB ends. | BLOCKED for USB-only probe as-is; scope listeners, prohibit automatic transport fallback, prove session teardown and verify peer authorization/no egress. |
+| app/core/protocol/src/main/kotlin/headlink/protocol/MirrorServer.kt:45–75, 89–101; PxcServer.kt:71–108 | Binding and peer filters are configurable; actual service wiring, not defaults, determines exposure. | Review peer filter and session identity; verify isolation in tests. |
+| app/core/transport/src/test/kotlin/headlink/transport/UsbPathEndToEndTest.kt:27–49 | JVM test substitutes local sockets for physical USB and uses simulated host. | Useful candidate test; no execution here, not proof of Huawei AOA or vehicle compatibility. |
+
+Additional Git blob IDs retrieved at pinned revision:
+- docs/protocol/transport-usb.md: c0e4b981209f97df0391cb41d4ff73dce05d05a1
+- app/app/src/main/kotlin/headlink/app/MirrorService.kt: 9bbef56b0d1681923d378d74996b45e1abbaccfb
+- app/core/transport/src/main/kotlin/headlink/transport/adb/AdbDaemon.kt: a2ebefc7157c73441f069771ad43da833d3d4dfa
+- app/core/protocol/src/main/kotlin/headlink/protocol/MirrorServer.kt: 6aeb52da711535ee5830a63bdfb9841454ff8ee6
+- app/core/protocol/src/main/kotlin/headlink/protocol/PxcServer.kt: 3f33955b99510a8315ea3e3c8d1d322555419b7b
+- app/core/transport/src/test/kotlin/headlink/transport/UsbPathEndToEndTest.kt: 4e1da386615a401482afbfde404d9fa102d1919d
+
+Decision: J02-A partial static evidence only. J02 OPEN, J03 NOT AUTHORIZED, no upstream import or merge. Isolated acquisition, SHA-256, complete source/dependency review and offline execution remain outstanding. Authentication gate is unresolved; no workaround or privilege expansion authorized. Do not proceed to device testing even if simulator tests pass.
