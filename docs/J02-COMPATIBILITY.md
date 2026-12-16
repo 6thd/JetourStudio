@@ -59,9 +59,10 @@ Retrieved via GitHub on 2026-12-16. Candidate commit: [126b05e3f3b8eafa17a0c6268
 Before executable audit: acquire exact revision in isolated environment, verify Git objects, record archive SHA-256, inventory dependencies and licenses, preserve notices. No upstream code imported here.
 
 ### R03 — Protocol layers
+V1.0.3-4h is the vehicle's displayed protocol label; 6.6.2 is the reference phone app version in upstream compatibility notes; X70 Plus 2023 is the maintainer's reference vehicle. No numerical comparison proves compatibility.
 
 ### R04 — Evidence discrepancy
-V1.0.3-4h is the vehicle's displayed protocol label; 6.6.2 is the reference phone app version in upstream compatibility notes; X70 Plus 2023 is the maintainer's reference vehicle. No numerical comparison proves compatibility. README claims operational USB/Wi-Fi/H.264; protocol overview includes inferred USB/authentication/video, unknown ports and handshake in its summary, despite its diagram naming channels. Record each claim with pinned file:line, test/capture provenance, confidence and unresolved discrepancy; inspect real implementation and tests; distinguish simulator from actual vehicle evidence. No authentication bypass.
+README claims operational USB/Wi-Fi/H.264; protocol overview includes inferred USB/authentication/video, unknown ports and handshake in its summary, despite its diagram naming channels. Record each claim with pinned file:line, test/capture provenance, confidence and unresolved discrepancy; inspect real implementation and tests; distinguish simulator from actual vehicle evidence. No authentication bypass.
 
 ### R05 — AOA / ADB tunnel stop condition
 Trace USB role negotiation, accessory consent, user-space adbd versus Android system debugging, privilege and authorization boundaries, and whether minimal mode can omit the tunnel. Record source call chain and offline positive/negative tests. Do not enable system USB debugging or grant shell privileges on owner phone during J02; do not permit an unauthenticated or overprivileged tunnel. If required behavior cannot be justified safely, stop and evaluate supported alternatives.
